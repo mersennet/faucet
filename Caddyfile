@@ -29,6 +29,13 @@ faucet.mersennet.com {
 	handle /health {
 		reverse_proxy FAUCET_BACKEND
 	}
+	# The page reads its limits and the Turnstile site key, and an address's claims.
+	handle /config {
+		reverse_proxy FAUCET_BACKEND
+	}
+	handle_path /api/* {
+		reverse_proxy FAUCET_BACKEND
+	}
 
 	# Static single-page app for everything else (GET /, GET /faucet, assets).
 	handle {
