@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     /* PHOSPHOR TERMINAL — the shared Mersennet design language (see
@@ -226,6 +226,20 @@
     #fx{position:fixed;inset:0;z-index:50;pointer-events:none}
     #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg-elev);color:var(--text);
       border:1px solid var(--accent);padding:9px 16px;border-radius:var(--pill);font-size:13px;z-index:60;opacity:0;transition:opacity .2s;box-shadow:var(--shadow)}
+  
+
+    /* CALM (10 Dec 2026): the same treatment as trade.mersennet.com and the explorer. No grid,
+       glow or scanlines; a neutral dark ground; a text face for words and the mono face for
+       numbers and addresses; labels in normal case; slightly round corners. Remove this block
+       to go back. The light theme keeps its own palette. */
+    html:not(.light){--bg:#0c0e0d;--bg-surface:#121514;--bg-card:#141817;--bg-card-2:#181c1a;--bg-elev:#202523;--bg-hover:#252b28;
+      --border:#262b29;--border-soft:#1c211f;--accent:#2fcf73;--accent-bright:#b9f3cf;--accent-dim:#2fcf73;--accent-block:#173824;
+      --text:#e9ecea;--text-2:#b4bbb7;--text-3:#8e9792;--up:#2fcf73;--down:#f0564a;--grad-hero:none;--glow:0 0 0 1px #262b29}
+    :root{--font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--radius:5px;--radius-lg:8px;--radius-xl:10px;--pill:6px}
+    body::before,body::after,.crt{display:none!important}
+    *{text-transform:none!important;letter-spacing:normal!important;text-shadow:none!important}
+    .brand{text-transform:uppercase!important;letter-spacing:.04em!important}
+    input,code,.mono,.addr,.v{font-family:var(--mono)!important;font-variant-numeric:tabular-nums}
   </style>
 </head>
 <body>
@@ -256,7 +270,7 @@
       <div class="chip"><div class="l">Amount</div><div class="v a">1,001 MRSN</div></div>
       <div class="chip"><div class="l">Cooldown</div><div class="v" id="cdChip">1 hour</div></div>
       <div class="chip"><div class="l">Your balance</div><div class="v" id="balChip">-</div></div>
-      <div class="chip"><div class="l">Transfer fee</div><div class="v" id="feeChip" title="MRSN at the 1 gwei floor">0.000021</div></div>
+      <div class="chip"><div class="l">Transfer fee</div><div class="v" id="feeChip" title="MRSN at the 1 gwei floor">0.000021 MRSN</div></div>
     </div>
 
     <div class="card glow claim-card">
@@ -345,15 +359,15 @@
     }
     loadNotice(); setInterval(loadNotice, 60000);
 
-    // ---------- Network fee: what a transfer costs, priced on the testnet's MRSN/USD market ----------
+    // ---------- Network fee: what a transfer costs, in MRSN ----------
     async function loadFee(){
       try {
         const r = await fetch('https://trade.mersennet.com/api/v1/stats/fees');
         const t = r.ok ? ((await r.json()).actions || []).find((a) => a.key === 'transfer') : null;
-        if (!t || t.usd == null) return;
+        if (!t || t.mrsn == null) return;
         const chip = document.getElementById('feeChip');
-        chip.textContent = '$' + t.usd.toFixed(4);
-        chip.title = `${+t.mrsn.toPrecision(2)} MRSN, priced on the testnet's MRSN/USD market`;
+        chip.textContent = `${+t.mrsn.toPrecision(2)} MRSN`;
+        chip.title = 'What a transfer costs at the current base fee. Testnet MRSN has no monetary value.';
       } catch { /* keeps the MRSN figure */ }
     }
     loadFee(); setInterval(loadFee, 60000);
